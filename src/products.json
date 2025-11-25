@@ -1,0 +1,20 @@
+[
+  {
+    "id": "d3c7d984-7648-4054-9c5a-93727288906d",
+    "tittle": "monitor",
+    "description": "monitor LG 75hz",
+    "stock": 2,
+    "code": "1338YT9",
+    "price": 1000,
+    "thumbnail": ""
+  },
+  {
+    "id": "1ea9eba3-92f2-4943-9076-46d796814c50",
+    "tittle": "mouse",
+    "description": "mouse redragon",
+    "stock": 10,
+    "code": "1668YT7",
+    "price": 400,
+    "thumbnail": ""
+  }
+]
