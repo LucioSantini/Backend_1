@@ -1,0 +1,71 @@
+<div>
+    <h1>Real Time</h1>
+
+        <div class="form-container">
+        <form id="form-product" class="product-form" action="http://localhost:8080/api/products" method="post" enctype="multipart/form-data">
+            <input type="text" id="title" name="title" placeholder="Nombre del producto" required>
+            <input type="text" id="description" name="description" placeholder="Descripción del producto" required>
+            <input type="number" id="price" name="price" placeholder="Precio del producto" required>
+            <input type="file" name="file">
+            <button type="submit">Guardar</button>
+        </form>
+    </div>
+
+    <ul class="product-list" id="list">
+    {{#each products}}
+      <li class="product-card">
+        <img class="product-img" src="{{this.thumbnail}}" alt="{{this.title}}">
+        <h2>{{this.title}}</h2>
+        <p class="description">{{this.description}}</p>
+        <h4 class="price">${{this.price}}</h4>
+        <button data-id={{this.id}}>
+        <i class="bi bi-trash"></i>
+        </button>
+      </li>
+    {{/each}}
+  </ul>
+
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io()
+
+    const list = document.getElementById("list")
+
+    list.addEventListener("click", async (e) => {
+    const button = e.target.closest("button")
+
+    if (!button) return
+
+    const pid = button.dataset.id
+
+    if (!pid) return
+
+    await fetch(`/api/products/${pid}`, {
+        method: "DELETE"
+    })
+    })
+
+
+    socket.on("broadcast new product", (products) => {
+        list.innerHTML = ""
+
+        products.forEach(product =>{
+            const li = document.createElement("li")
+            li.classList.add("product-card")
+
+            li.innerHTML = `
+                <img class="product-img" src="${product.thumbnail}" alt="${product.title}">
+                <h2>${product.title}</h2>
+                <p class="description">${product.description}</p>
+                <h4 class="price">$${product.price}</h4>
+                <button data-id="${product.id}">
+                <i class="bi bi-trash"></i>
+                </button>
+            `
+
+            list.appendChild(li)
+        })
+    })
+
+</script>

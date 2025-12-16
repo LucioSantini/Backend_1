@@ -1,20 +1,25 @@
 [
   {
     "id": "d3c7d984-7648-4054-9c5a-93727288906d",
-    "tittle": "monitor",
+    "title": "monitor",
     "description": "monitor LG 75hz",
     "stock": 2,
     "code": "1338YT9",
     "price": 1000,
-    "thumbnail": ""
+    "thumbnail": "https://p.turbosquid.com/ts-thumb/Kz/3EGbuX/E2/render_c4d_corona_01/png/1632078730/600x600/fit_q87/1a8379c9f954f2a61b62e208d20712a45084c5e1/render_c4d_corona_01.jpg"
   },
   {
-    "id": "1ea9eba3-92f2-4943-9076-46d796814c50",
-    "tittle": "mouse",
-    "description": "mouse redragon",
-    "stock": 10,
-    "code": "1668YT7",
-    "price": 400,
-    "thumbnail": ""
+    "id": "187f251c-37a9-4e48-87ab-7e398d8fa9d1",
+    "title": "mouse",
+    "description": "Mouse gaming Griffin M607",
+    "price": "500",
+    "thumbnail": "/img/1765862195520-mouse.png"
+  },
+  {
+    "id": "42426e37-5950-4b4f-acaa-41900c0ac5ca",
+    "title": "teclado",
+    "description": "teclado redragon kumara k552",
+    "price": "800",
+    "thumbnail": "/img/1765862264737-kumara-white.png"
   }
 ]

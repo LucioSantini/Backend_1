@@ -1,76 +1,37 @@
 import express, { json } from "express";
+import http from "http"
 import ProductManager from "./productManager.js";
 import CartManager from "./cartManager.js";
+import { engine } from "express-handlebars";
+import viewRouter from "./routes/views.router.js";
+import productRouter from "./routes/products.router.js";
+import { Server } from "socket.io"
 
 const app = express();
+app.use( express.static("public"))
+app.use( express.urlencoded({ extended: true }) )
 app.use( express.json() )
+
+app.engine("handlebars", engine())
+app.set("view engine", "handlebars")
+app.set("views", "./src/views")
+
+const server = http.createServer(app)
+
+const io = new Server(server)
+
+
+app.set("io", io)
+
+
 const productManager = new ProductManager("./src/products.json")
 const cartManager = new CartManager("./src/carts.json")
 
 //enpoints products
 
-app.get("/", (req, res)=> {
-    res.json({ mensaje: "Hola desde la app"})
-});
+app.use("/", viewRouter)
 
-app.get("/api/products", async (req, res)=> {
-    try {
-        const products = await productManager.getProduct()
-
-        res.status(200).json({ mensaje: "Lista de productos", products})
- 
-    } catch (error) {
-        res.status(500).json({mensaje: error.message})
-    }
-});
-
-app.get("/api/products/:pid", async (req, res)=> {
-    try {
-        const pid = req.params.pid
-
-        const product = await productManager.getProductById(pid)
-
-        res.status(200).json({ mensaje: "producto por ID", product})
- 
-    } catch (error) {
-        res.status(500).json({mensaje: error.message})
-    }
-});
-
-app.delete("/api/products/:pid", async(req, res)=>{
-    try {
-        const pid = req.params.pid
-
-        const products = await productManager.deleteProductById(pid)
-        res.status(200).json({mensaje: "producto eliminado", products})
-        
-    } catch (error) {
-        res.status(500).json({mensaje: error.message})
-    }
-})
-
-app.post("/api/products", async(req, res)=>{
-    try {
-        const newProduct = req.body
-
-        const products = await productManager.addProduct(newProduct)
-        res.status(201).json({ mensaje: "producto agregado", products})
-    } catch (error) {
-        res.status(500).json({mensaje: error.message})
-    }
-})
-
-app.put("/api/products/:pid", async(req, res)=>{
-    try {
-        const pid = req.params.pid
-        const updates = req.body
-
-        const products = await productManager.setProductById(pid, updates)
-        res.status(200).json({ mensaje: "producto modificado", products})
-    } catch (error) {
-        res.status(500).json({mensaje: error.message})
-    }
-})
+app.use("/api/products", productRouter)
 
 //enpoints carts
 
@@ -109,7 +70,11 @@ app.get("/api/carts/:cid", async(req, res)=>{
     }
 })
 
+io.on("connection", (socket)=> {
+    console.log("nuevo usuario conectado")
 
-app.listen(8080, () => {
+})
+
+server.listen(8080, () => {
     console.log("Servidor iniciado en el puerto 8080")
 });
