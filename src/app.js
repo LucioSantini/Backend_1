@@ -5,16 +5,27 @@ import CartManager from "./cartManager.js";
 import { engine } from "express-handlebars";
 import viewRouter from "./routes/views.router.js";
 import productRouter from "./routes/products.router.js";
+import cartRouter from "./routes/carts.router.js";
 import { Server } from "socket.io"
+import connectMongoDB from "./config/db.js";
+import dotenv from "dotenv"
+import __dirname from "../dirname.js";
+import { errorHandler } from "./middlewares/error.middleware.js";
+
+
+dotenv.config({ path: __dirname + "/.env" })
 
 const app = express();
-app.use( express.static("public"))
+const PORT = process.env.PORT
+app.use( express.static(__dirname + "public"))
 app.use( express.urlencoded({ extended: true }) )
 app.use( express.json() )
 
 app.engine("handlebars", engine())
 app.set("view engine", "handlebars")
-app.set("views", "./src/views")
+app.set("views", __dirname + "/src/views")
+
+connectMongoDB()
 
 const server = http.createServer(app)
 
@@ -35,46 +46,16 @@ app.use("/api/products", productRouter)
 
 //enpoints carts
 
-app.post("/api/carts", async(req, res)=>{
-    try {
-        const carts = await cartManager.addCart()
-        res.status(201).json({ mensaje: "carrito creado", carts})
-        
-    } catch (error) {
-        res.status(500).json({mensaje: error.message})
-    }
-})
+app.use("/api/carts", cartRouter)
 
-app.post("/api/carts/:cid/product/:pid", async(req, res)=>{
-    try {
-        const cid = req.params.cid
-        const pid = parseInt(req.params.pid)
-        const quantity = req.body.quantity
-
-        const carts = await cartManager.addProductInCart(cid, pid, quantity)
-        res.status(200).json({mensaje: "Nuevo producto añadido", carts})
-    } catch (error) {
-        res.status(500).json({mensaje: error.message})
-    }
-})
-
-app.get("/api/carts/:cid", async(req, res)=>{
-    try {
-        const cid = req.params.cid
-
-        const products = await cartManager.getProductsInCartById(cid)
-        res.status(200).json({mensaje: "lista de productos", products})
-
-    } catch (error) {
-        res.status(500).json({mensaje: error.message})
-    }
-})
+app.use(errorHandler)
 
 io.on("connection", (socket)=> {
     console.log("nuevo usuario conectado")
 
 })
 
-server.listen(8080, () => {
+server.listen(PORT, () => {
     console.log("Servidor iniciado en el puerto 8080")
 });
+
